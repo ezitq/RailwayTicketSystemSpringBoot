@@ -1,7 +1,5 @@
 package com.bohdan.config;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
-
 import com.bohdan.entity.ComfortType; // Твій Enum
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
