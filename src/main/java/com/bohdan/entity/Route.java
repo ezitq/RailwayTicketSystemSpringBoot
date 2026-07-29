@@ -2,6 +2,7 @@ package com.bohdan.entity;
 
 import jakarta.persistence.*;
 
+import java.time.DayOfWeek;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,9 +26,16 @@ public class Route {
 
     @Column(name = "week_day")
     @Enumerated(value = EnumType.STRING)
-    private DayOfTheWeek dayOfTheWeek;
+    private DayOfWeek dayOfTheWeek;
 
     public Route() {
+    }
+
+    public Route(String name, Train train, List<RouteSegment> segments, DayOfWeek dayOfTheWeek) {
+        this.name = name;
+        this.train = train;
+        this.segments = segments;
+        this.dayOfTheWeek = dayOfTheWeek;
     }
 
     public int getId() {
@@ -62,11 +70,11 @@ public class Route {
         this.segments = segments;
     }
 
-    public DayOfTheWeek getDayOfTheWeek() {
+    public DayOfWeek getDayOfTheWeek() {
         return dayOfTheWeek;
     }
 
-    public void setDayOfTheWeek(DayOfTheWeek dayOfTheWeek) {
+    public void setDayOfTheWeek(DayOfWeek dayOfTheWeek) {
         this.dayOfTheWeek = dayOfTheWeek;
     }
 
