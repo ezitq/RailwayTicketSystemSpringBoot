@@ -34,8 +34,21 @@ public class RouteSegment {
     @Column(name = "base_price")
     private BigDecimal basePrice; // Базова вартість цього шматочка дороги
 
+    @Column(name = "distance")
+    private int distanceKm;
+
     public RouteSegment() {
 
+    }
+
+    public RouteSegment(Route route, Station station, int sequenceOrder, LocalTime arrivalTime, LocalTime departureTime, BigDecimal basePrice, int distanceKm) {
+        this.route = route;
+        this.station = station;
+        this.sequenceOrder = sequenceOrder;
+        this.arrivalTime = arrivalTime;
+        this.departureTime = departureTime;
+        this.basePrice = basePrice;
+        this.distanceKm = distanceKm;
     }
 
     public Long getId() {
@@ -94,6 +107,15 @@ public class RouteSegment {
         this.basePrice = basePrice;
     }
 
+
+    public int getDistanceKm() {
+        return distanceKm;
+    }
+
+    public void setDistanceKm(int distanceKm) {
+        this.distanceKm = distanceKm;
+    }
+
     public RouteSegmentDto toDto(){
         return new RouteSegmentDto(
                 id,
@@ -105,4 +127,5 @@ public class RouteSegment {
                 basePrice
         );
     }
+
 }
