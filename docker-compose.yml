@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: railway_db
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345678
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  app:
+    build: .
+    container_name: railway_app
+    ports:
+      - "8080:8080"
+    environment:
+      # Перевизначаємо URL: замість localhost використовуємо назву сервісу бази (db)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/app?TimeZone=UTC
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 12345678
+      # Додатково: чекаємо готовності бази перед запуском
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      - db
+    restart: always
+
+volumes:
+  postgres_data:
