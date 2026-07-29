@@ -389,41 +389,42 @@
 </header>
 
 <!-- Date picker -->
+<!-- Date picker (Виправлено: тепер тут рівно 7 днів!) -->
 <div class="date-container">
     <div class="date-item active">
         <span class="date-day"></span>
         <span class="date-label"></span>
-        <span class="date-price">₴</span>
+        <span class="date-price">...</span>
     </div>
     <div class="date-item">
-        <span class="date-day">24</span>
-        <span class="date-label">Вт</span>
-        <span class="date-price">від 420 ₴</span>
+        <span class="date-day"></span>
+        <span class="date-label"></span>
+        <span class="date-price">...</span>
     </div>
     <div class="date-item">
-        <span class="date-day">25</span>
-        <span class="date-label">Ср</span>
-        <span class="date-price">від 380 ₴</span>
+        <span class="date-day"></span>
+        <span class="date-label"></span>
+        <span class="date-price">...</span>
     </div>
     <div class="date-item">
-        <span class="date-day">26</span>
-        <span class="date-label">Чт</span>
-        <span class="date-price">від 420 ₴</span>
+        <span class="date-day"></span>
+        <span class="date-label"></span>
+        <span class="date-price">...</span>
     </div>
     <div class="date-item">
-        <span class="date-day">27</span>
-        <span class="date-label">Пт</span>
-        <span class="date-price">від 550 ₴</span>
+        <span class="date-day"></span>
+        <span class="date-label"></span>
+        <span class="date-price">...</span>
     </div>
     <div class="date-item">
-        <span class="date-day">28</span>
-        <span class="date-label">Сб</span>
-        <span class="date-price">від 610 ₴</span>
+        <span class="date-day"></span>
+        <span class="date-label"></span>
+        <span class="date-price">...</span>
     </div>
     <div class="date-item">
-        <span class="date-day">29</span>
-        <span class="date-label">Нд</span>
-        <span class="date-price">від 590 ₴</span>
+        <span class="date-day"></span>
+        <span class="date-label"></span>
+        <span class="date-price">...</span>
     </div>
 </div>
 
@@ -435,77 +436,72 @@
 
 </div>
 <script>
-
     // ── Константи та стан ──────────────────────────────
     const DAY_NAMES = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY',
         'THURSDAY', 'FRIDAY', 'SATURDAY'];
 
-    let selectedDate = DAY_NAMES[new Date().getDay()]; // одразу є значення
+    let selectedDate = DAY_NAMES[new Date().getDay()];
 
     const url = new URL(window.location.href);
     const departId = url.searchParams.get('departureStationId');
     const arrivalId = url.searchParams.get('arrivalStationId');
     const sectionLabel = document.querySelector('.section-label');
 
-    // ── Рендер маршрутів ───────────────────────────────
+    // ── Рендер маршрутів (Без змін, тут все було чудово) ──
     function renderRoutes(routes) {
         const container = document.getElementById('routes-list');
         container.innerHTML = '';
 
         if (!routes || routes.length === 0) {
-            container.innerHTML = `<div class="no-results">Маршрутів не знайдено.</div>`;
+            container.innerHTML = `<div class="no-results" style="padding: 20px; text-align: center; color: #4a7c5f;">Маршрутів на цей день не знайдено.</div>`;
             return;
         }
 
         routes.forEach(route => {
             const fmt = t => t ? t.substring(0, 5) : '--:--';
             container.insertAdjacentHTML('beforeend', `
-        <div class="route-item" onclick="onRouteClick(${route.routeId})">
-            <div class="station-group">
-                <div class="station-block">
-
-                    <span class="station-time">${fmt(route.departureTime)}</span>
-                    <span class="station-name">${route.departureStation}</span>
-                </div>
-                <div class="route-connector">
-                    <div class="connector-line">
-                        <div class="connector-dot filled"></div>
-                        <div class="connector-dashes">
-                            <div class="connector-dash"></div>
-                            <div class="connector-dash"></div>
-                            <div class="connector-dash"></div>
-                            <div class="connector-dash"></div>
-                        </div>
-                        <div class="connector-arrow"></div>
+            <div class="route-item" onclick="onRouteClick(${route.routeId})">
+                <div class="station-group">
+                    <div class="station-block">
+                        <span class="station-time">${fmt(route.departureTime)}</span>
+                        <span class="station-name">${route.departureStation}</span>
                     </div>
-                    <span class="connector-duration">${route.duration}</span>
+                    <div class="route-connector">
+                        <div class="connector-line">
+                            <div class="connector-dot filled"></div>
+                            <div class="connector-dashes">
+                                <div class="connector-dash"></div>
+                                <div class="connector-dash"></div>
+                                <div class="connector-dash"></div>
+                                <div class="connector-dash"></div>
+                            </div>
+                            <div class="connector-arrow"></div>
+                        </div>
+                        <span class="connector-duration">${route.duration}</span>
+                    </div>
+                    <div class="station-block">
+                        <span class="station-time">${fmt(route.arrivalTime)}</span>
+                        <span class="station-name">${route.arrivalStation}</span>
+                    </div>
                 </div>
-                <div class="station-block">
-                    <span class="station-time">${fmt(route.arrivalTime)}</span>
-                    <span class="station-name">${route.arrivalStation}</span>
+                <div class="detail-group">
+                    <span class="tag-badge">${route.classType}</span>
+                    <div class="time-item">
+                        <span class="time-label">Місць</span>
+                        <span class="time-value">${route.availableSeats}</span>
+                    </div>
+                    <div class="price-item">
+                        <span class="price-label">Від</span>
+                        <span class="price-value">${new Intl.NumberFormat('uk-UA').format(route.price)} ₴</span>
+                    </div>
                 </div>
-            </div>
-            <div class="detail-group">
-                <span class="tag-badge">${route.classType}</span>
-                <div class="time-item">
-                    <span class="time-label">Місць</span>
-                    <span class="time-value">${route.availableSeats}</span>
-                </div>
-                <div class="price-item">
-                    <span class="price-label">Від</span>
-                    <span class="price-value">${new Intl.NumberFormat('uk-UA').format(route.price)} ₴</span>
-                </div>
-            </div>
-        </div>`);
+            </div>`);
         });
     }
 
-    // ── Запит до сервера ───────────────────────────────
+    // ── Запит маршрутів на обраний день ────────────────
     async function handleSearch() {
-        if (!departId || !arrivalId) {
-            console.warn('Пошук скасовано: відсутні ID станцій в URL');
-            return;
-        }
+        if (!departId || !arrivalId) return;
         try {
             const params = new URLSearchParams({
                 departId, arrivalId, weekDay: selectedDate
@@ -514,9 +510,50 @@
             if (!res.ok) throw new Error('Помилка сервера');
             renderRoutes(await res.json());
         } catch (e) {
-            console.error('Помилка завантаження:', e);
+            console.error('Помилка завантаження маршрутів:', e);
             document.getElementById('routes-list').innerHTML =
-                `<div class="no-results">Помилка зв'язку з сервером.</div>`;
+                `<div class="no-results" style="padding: 20px; text-align: center; color: red;">Помилка зв'язку з сервером.</div>`;
+        }
+    }
+
+    // ── НОВЕ: Завантаження мінімальних цін на весь тиждень ──
+    async function loadWeeklyPrices() {
+        if (!departId || !arrivalId) return;
+        try {
+            // Припустимо, твій новий ендпоінт має таку адресу:
+            const params = new URLSearchParams({ departId, arrivalId });
+            const res = await fetch(`/api/routes/price/low/?${params}`);
+            if (!res.ok) throw new Error('Не вдалося отримати ціни');
+
+            const pricesData = await res.json(); // Отримуємо List<DailyMinPriceDto>
+
+            // Перетворюємо масив на JS-мапу: { 'MONDAY': 380, 'TUESDAY': null, ... }
+            const priceMap = pricesData.reduce((acc, item) => {
+                acc[item.dayOfWeek] = item.price;
+                return acc;
+            }, {});
+
+            // Проходимо по DOM-картках і вставляємо ціни
+            const cards = document.querySelectorAll('.date-item');
+            cards.forEach((card, index) => {
+                const date = new Date();
+                date.setDate(date.getDate() + index);
+                const dayName = DAY_NAMES[date.getDay()];
+
+                const priceEl = card.querySelector('.date-price');
+                const price = priceMap[dayName];
+
+                if (price !== null && price !== undefined) {
+                    priceEl.textContent = `від ${new Intl.NumberFormat('uk-UA').format(price)} ₴`;
+                    priceEl.style.color = ''; // Повертаємо зелений колір
+                } else {
+                    priceEl.textContent = 'Немає рейсів';
+                    priceEl.style.color = '#8c9ba5'; // Робимо текст сірим
+                    priceEl.style.fontSize = '10px';
+                }
+            });
+        } catch (e) {
+            console.error('Помилка завантаження цін тижня:', e);
         }
     }
 
@@ -536,10 +573,8 @@
     }
 
     function onRouteClick(routeId) {
-
         window.location.href = `/book-seat?routeId=${routeId}`;
     }
-
 
     // ── Ініціалізація карток дат ────────────────────────
     function initDatePicker() {
@@ -560,24 +595,24 @@
             card.querySelector('.date-label').textContent = ukLabel;
 
             if (index === 0) {
-                sectionLabel.textContent = `${dayNum} ${monthStr}`; // без window.onload
+                sectionLabel.textContent = `${dayNum} ${monthStr}`;
             }
 
             card.addEventListener('click', () => {
                 document.querySelector('.date-item.active')?.classList.remove('active');
                 card.classList.add('active');
                 sectionLabel.textContent = `${dayNum} ${monthStr}`;
-                selectedDate = dayName;   // англійська для API
-                handleSearch();
+                selectedDate = dayName;
+                handleSearch(); // При кліку вантажимо тільки список поїздів, ціни вже на місці!
             });
         });
     }
 
-    // ── Точка входу ────────────────────────────────────
+    // ── Точка входу (Запускаємо все паралельно!) ───────
     loadRouteName(departId, arrivalId);
     initDatePicker();
-    handleSearch();        // selectedDate вже заповнений вгорі
-
+    handleSearch();       // Вантажимо поїзди на сьогодні
+    loadWeeklyPrices();   // Вантажимо ціни для шапки на весь тиждень
 </script>
 </body>
 </html>
