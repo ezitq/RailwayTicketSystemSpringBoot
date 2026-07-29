@@ -28,6 +28,13 @@ public class Seat {
     public Seat() {
     }
 
+    public Seat(int numberOfSeat, TicketStatus status, Train train, SeatType type) {
+        this.numberOfSeat = numberOfSeat;
+        this.status = status;
+        this.train = train;
+        this.type = type;
+    }
+
     public int getId() {
         return id;
     }
