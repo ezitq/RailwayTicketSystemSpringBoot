@@ -110,14 +110,14 @@
 
         .tab-count {
             font-size: 12px;
-            background: rgba(0,0,0,0.08);
+            background: rgba(0, 0, 0, 0.08);
             padding: 2px 8px;
             border-radius: 10px;
             margin-left: 8px;
         }
 
         .class-tab.active .tab-count {
-            background: rgba(255,255,255,0.2);
+            background: rgba(255, 255, 255, 0.2);
         }
 
         /* ── Контейнер вагонів та Легенда ── */
@@ -151,9 +151,20 @@
             border-radius: 4px;
         }
 
-        .legend-box.free { background: var(--seat-available); }
-        .legend-box.selected { background: var(--seat-selected); outline: 2px solid #2d8c52; outline-offset: 1px; }
-        .legend-box.occupied { background: var(--seat-occupied); opacity: 0.6; }
+        .legend-box.free {
+            background: var(--seat-available);
+        }
+
+        .legend-box.selected {
+            background: var(--seat-selected);
+            outline: 2px solid #2d8c52;
+            outline-offset: 1px;
+        }
+
+        .legend-box.occupied {
+            background: var(--seat-occupied);
+            opacity: 0.6;
+        }
 
         .carriages-container {
             display: flex;
@@ -253,8 +264,15 @@
             border-right: 1px solid var(--border-color);
         }
 
-        .comp-4-seats { grid-template-columns: 32px 32px; grid-template-rows: 32px 32px; }
-        .comp-2-seats { grid-template-columns: 32px 32px; grid-template-rows: 32px; }
+        .comp-4-seats {
+            grid-template-columns: 32px 32px;
+            grid-template-rows: 32px 32px;
+        }
+
+        .comp-2-seats {
+            grid-template-columns: 32px 32px;
+            grid-template-rows: 32px;
+        }
 
         .seat {
             display: flex;
@@ -376,21 +394,32 @@
 
         /* ── Адаптивність ── */
         @media (max-width: 768px) {
-            .main-layout { flex-direction: column; }
-            .class-tabs-container {
-                flex-direction: row; width: 100%; overflow-x: auto;
-                position: static; scrollbar-width: none;
+            .main-layout {
+                flex-direction: column;
             }
-            .class-tab { flex: 0 0 auto; }
+
+            .class-tabs-container {
+                flex-direction: row;
+                width: 100%;
+                overflow-x: auto;
+                position: static;
+                scrollbar-width: none;
+            }
+
+            .class-tab {
+                flex: 0 0 auto;
+            }
 
             .action-bar-inner {
                 flex-wrap: wrap;
                 justify-content: center;
             }
+
             .summary-text {
                 flex-basis: 100%;
                 margin-bottom: 8px;
             }
+
             .btn {
                 flex-grow: 1;
                 justify-content: center;
@@ -559,7 +588,7 @@
         const carriagesMap = flatSeatsList.reduce((acc, seatDto) => {
             let carNum = seatDto.carriageNumber || seatDto.wagonNumber || 1;
             let seatNum = seatDto.seatNumber || seatDto.number;
-            const isOccupied = seatDto.isOccupied || !seatDto.isFree;
+            const isOccupied = seatDto.wagonNumber
 
             // БІЗНЕС-ЛОГІКА: Якщо номер місця > максимуму (наприклад, місце 50 в плацкарті),
             // ми автоматично переносимо його у наступний вагон
@@ -635,7 +664,7 @@
                 alert(`Максимальна кількість місць за одне замовлення — ${MAX_SEATS}.`);
                 return;
             }
-            selectedSeats.set(seatId, { carriageNumber, seatNumber });
+            selectedSeats.set(seatId, {carriageNumber, seatNumber});
             seatElement.classList.add('selected');
         }
         updateActionBar();
@@ -685,14 +714,12 @@
             row.className = 'compartment-row';
             for (let i = 0; i < 8; i++) row.appendChild(createCompartment(4, 'comp-4-seats'));
             layoutContainer.appendChild(row);
-        }
-        else if (classType === 'lux') {
+        } else if (classType === 'lux') {
             const row = document.createElement('div');
             row.className = 'compartment-row';
             for (let i = 0; i < 8; i++) row.appendChild(createCompartment(2, 'comp-2-seats'));
             layoutContainer.appendChild(row);
-        }
-        else if (classType === 'platskart') {
+        } else if (classType === 'platskart') {
             const topRow = document.createElement('div');
             topRow.className = 'compartment-row';
             for (let i = 0; i < 8; i++) topRow.appendChild(createCompartment(4, 'comp-4-seats'));
