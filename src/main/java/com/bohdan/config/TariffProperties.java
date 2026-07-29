@@ -11,6 +11,5 @@ import java.util.Map;
  */
 @ConfigurationProperties(prefix = "train.tariffs")
 public record TariffProperties(
-        BigDecimal baseRate,
         Map<ComfortType, BigDecimal> multipliers
 ) {}
