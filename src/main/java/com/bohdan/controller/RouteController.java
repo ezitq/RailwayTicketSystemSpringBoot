@@ -1,7 +1,8 @@
 package com.bohdan.controller;
 
-import com.bohdan.entity.Train;
+import com.bohdan.entity.dto.DailyMinPriceDto;
 import com.bohdan.entity.dto.RouteResponseDto;
+import com.bohdan.service.RoutePricingService;
 import com.bohdan.service.RouteService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,10 +14,12 @@ import java.util.List;
 public class RouteController {
 
     private final RouteService routeService;
+    private final RoutePricingService routePricingService;
 
-    public RouteController(RouteService routeService) {
+    public RouteController(RouteService routeService, RoutePricingService routePricingService) {
         this.routeService = routeService;
 
+        this.routePricingService = routePricingService;
     }
 
     @GetMapping("/search")
@@ -29,14 +32,21 @@ public class RouteController {
         }
 
         List<RouteResponseDto> routes = routeService.findRouteByStations(departureStationId,
-                arrivalStationId).stream()
+                        arrivalStationId).stream()
                 .filter(route -> route
-                        .getWeekDay()
+                        .weekDay()
                         .toString()
                         .equalsIgnoreCase(weekDay))
                 .toList();
 
         return ResponseEntity.ok(routes);
+    }
+
+    @GetMapping("/price/low/")
+    public ResponseEntity<List<DailyMinPriceDto>> getDailyMinPrice(@RequestParam Long departId,
+                                                             @RequestParam Long arrivalId) {
+
+        return ResponseEntity.ok(routePricingService.getWeeklyMinPrices(departId,arrivalId));
     }
 
 
