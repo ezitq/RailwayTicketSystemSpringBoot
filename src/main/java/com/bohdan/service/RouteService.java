@@ -2,6 +2,7 @@ package com.bohdan.service;
 
 import com.bohdan.config.TariffProperties;
 import com.bohdan.entity.*;
+import com.bohdan.entity.dto.DailyMinPriceDto;
 import com.bohdan.entity.dto.RouteResponseDto;
 import com.bohdan.repository.RouteRepository;
 import com.bohdan.repository.StationRepository;
@@ -9,56 +10,33 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
-import java.time.temporal.TemporalAmount;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class RouteService {
 
     private final RouteRepository routeRepository;
-    private final StationRepository stationRepository;
     private final SeatService seatService;
-    private final TariffProperties tariffProperties;
 
-    @Autowired
-    public RouteService(RouteRepository routeRepository, StationRepository stationRepository, SeatService seatService, TariffProperties tariffProperties) {
+    public RouteService(RouteRepository routeRepository, SeatService seatService) {
         this.routeRepository = routeRepository;
-        this.stationRepository = stationRepository;
         this.seatService = seatService;
-        this.tariffProperties = tariffProperties;
     }
 
     public List<RouteResponseDto> findRouteByStations(int departureStationId, int arrivalStationId) {
+        List<Route> routes = routeRepository.findRoutesBetweenStations(departureStationId, arrivalStationId);
 
-        // 1. Оптимізація запиту до БД: Завантажуємо обидві станції за один прохід
-        List<Station> stations = stationRepository.findAllById(List.of(departureStationId, arrivalStationId));
-
-        Map<Integer, String> stationMap = stations.stream()
-                .collect(Collectors.toMap(Station::getId, Station::getName));
-
-        String stationFrom = stationMap.get(departureStationId);
-        String stationTo = stationMap.get(arrivalStationId);
-
-        if (stationFrom == null || stationTo == null) {
-            throw new IllegalArgumentException("Вказані станції не знайдено в базі даних");
-        }
-
-        // 2. Отримуємо сирі маршрути з БД
-        List<Route> routes = routeRepository.findRoutesBetweenStations(stationFrom, stationTo);
-
-        // 3. Мапимо складну ієрархічну модель у плоский DTO для фронтенду
         return routes.stream()
-                .map(route -> convertToResponseDto(route, departureStationId, arrivalStationId, stationFrom, stationTo))
+                .map(route -> convertToResponseDto(route, departureStationId, arrivalStationId))
                 .filter(Objects::nonNull) // Відсікаємо біті дані, якщо сегменти не знайшлися
                 .toList();
     }
 
-    private RouteResponseDto convertToResponseDto(Route route, int depId, int arrId, String depName, String arrName) {
+    private RouteResponseDto convertToResponseDto(Route route, int depId, int arrId) {
         // Знаходимо сегмент посадки користувача
         RouteSegment depSegment = route.getSegments().stream()
                 .filter(s -> s.getStation().getId() == depId)
@@ -75,34 +53,27 @@ public class RouteService {
             return null;
         }
 
-        // Визначаємо час. Якщо departureTime пустий (це перша станція поїзда), беремо arrivalTime
         LocalTime depTime = depSegment.getDepartureTime() != null ? depSegment.getDepartureTime() : depSegment.getArrivalTime();
         LocalTime arrTime = arrSegment.getArrivalTime() != null ? arrSegment.getArrivalTime() : arrSegment.getDepartureTime();
-
-        ComfortType comfortType = route.getTrain().getType();
-        BigDecimal multiplier = tariffProperties.multipliers().get(comfortType);
-
-        // Обчислюємо тривалість подорожі на бекенді
         String durationStr = calculateDuration(depTime, arrTime);
-
-        // Ціна (якщо в сегменті null, підставляємо базову ціну за замовчуванням)
-        BigDecimal basePrice = depSegment.getBasePrice() != null ? depSegment.getBasePrice() : tariffProperties.baseRate();
-
-        // TODO: Коли додам кілометраж тут поміняти логіку формування ціни
-
-        BigDecimal finalPrice = basePrice.add(multiplier.multiply(BigDecimal.valueOf(arrTime.getHour() - depTime.getHour())));
+        BigDecimal price = route.getSegments().stream()
+                .filter(routeSegment ->
+                        routeSegment.getSequenceOrder() >= depSegment.getSequenceOrder()
+                                && routeSegment.getSequenceOrder() < arrSegment.getSequenceOrder())
+                .map(RouteSegment::getBasePrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return new RouteResponseDto(
                 route.getId(),
                 route.getName(),
-                depName,
+                depSegment.getStation().getName(),
                 depTime,
-                arrName,
+                arrSegment.getStation().getName(),
                 arrTime,
                 durationStr,
                 "",
                 seatService.findAmountOfSeatsByTrainId(route.getTrain().getId()),
-                finalPrice,
+                price,
                 route.getDayOfTheWeek()
         );
     }
