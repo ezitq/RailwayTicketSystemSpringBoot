@@ -20,6 +20,11 @@ public class Train {
     public Train() {
     }
 
+    public Train(int amountOfSeats, ComfortType type) {
+        this.amountOfSeats = amountOfSeats;
+        this.type = type;
+    }
+
     public int getId() {
         return id;
     }
