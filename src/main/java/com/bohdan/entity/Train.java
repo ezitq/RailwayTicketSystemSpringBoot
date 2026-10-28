@@ -1,51 +1,33 @@
 package com.bohdan.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "trains")
+@Data
+@NoArgsConstructor
 public class Train {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     @Column(name = "seats_amount")
-    private int amountOfSeats;
+    private Integer amountOfSeats;
 
     @Column(name = "type")
     @Enumerated(value = EnumType.STRING)
     private ComfortType type;
 
-    public Train() {
-    }
+    @OneToMany(mappedBy = "train", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Carriage> carriages = new ArrayList<>();
 
-    public Train(int amountOfSeats, ComfortType type) {
-        this.amountOfSeats = amountOfSeats;
-        this.type = type;
-    }
+    @OneToMany(mappedBy = "train", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Route> routes;
 
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public int getAmountOfSeats() {
-        return amountOfSeats;
-    }
-
-    public void setAmountOfSeats(int amountOfSeats) {
-        this.amountOfSeats = amountOfSeats;
-    }
-
-    public ComfortType getType() {
-        return type;
-    }
-
-    public void setType(ComfortType type) {
-        this.type = type;
-    }
 }

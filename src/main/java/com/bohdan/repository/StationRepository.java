@@ -4,5 +4,8 @@ import com.bohdan.entity.Route;
 import com.bohdan.entity.Station;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface StationRepository extends JpaRepository<Station,Integer> {
+import java.util.Optional;
+
+public interface StationRepository extends JpaRepository<Station,Long> {
+    Optional<Station> findById(Long stationId);
 }

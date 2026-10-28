@@ -1,26 +1,26 @@
 package com.bohdan.controller;
 
-import com.bohdan.entity.Train;
-import com.bohdan.service.RouteService;
+import com.bohdan.entity.dto.TrainResponse;
+import com.bohdan.service.TrainService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
+
+@RequestMapping("/api/train")
+@RequiredArgsConstructor
 @RestController
-@RequestMapping("/api/trains")
 public class TrainController {
 
-    private final RouteService routeService;
+   private final TrainService trainService;
 
-    public TrainController(RouteService routeService) {
-        this.routeService = routeService;
+    @GetMapping()
+    public ResponseEntity<List<TrainResponse>> getAllTrains() {
+       return ResponseEntity.ok(trainService.findAllTrains());
     }
 
-    @GetMapping("/route/{routeId}")
-    public ResponseEntity<Train> getTrainByRouteId(@PathVariable int routeId){
-
-        return ResponseEntity.ok(routeService.getTrainByRouteId(routeId));
-    }
 }

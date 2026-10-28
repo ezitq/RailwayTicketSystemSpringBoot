@@ -1,101 +1,122 @@
 package com.bohdan.service;
 
-import com.bohdan.config.TariffProperties;
 import com.bohdan.entity.*;
-import com.bohdan.entity.dto.DailyMinPriceDto;
-import com.bohdan.entity.dto.RouteResponseDto;
+import com.bohdan.entity.dto.RouteResponse;
+import com.bohdan.entity.dto.RouteSegmentDto;
+import com.bohdan.entity.dto.RouteSegmentResponse;
+import com.bohdan.entity.dto.request.RouteRequest;
+import com.bohdan.exceptions.ResourceNotFoundException;
 import com.bohdan.repository.RouteRepository;
 import com.bohdan.repository.StationRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.bohdan.repository.TrainRepository;
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.time.DayOfWeek;
-import java.time.Duration;
-import java.time.LocalTime;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class RouteService {
 
     private final RouteRepository routeRepository;
-    private final SeatService seatService;
+    private final TrainRepository trainRepository;
+    private final StationRepository stationRepository;
 
-    public RouteService(RouteRepository routeRepository, SeatService seatService) {
-        this.routeRepository = routeRepository;
-        this.seatService = seatService;
+    @Transactional
+    public void createRoute(RouteRequest request) {
+
+        Train train = trainRepository.findById(request.getTrainId())
+                .orElseThrow();
+
+        List<Long> stationIds = request.getSegments().stream()
+                .map(RouteSegmentDto::getStationId)
+                .toList();
+
+        Map<Long, Station> stationMap = stationRepository.findAllById(stationIds).stream()
+                .collect(Collectors.toMap(Station::getId, station -> station));
+
+        Route route = new Route();
+        route.setName(request.getName());
+        route.setDayOfTheWeek(request.getDayOfTheWeek());
+        route.setTrain(train);
+
+        request.getSegments().forEach(s -> {
+            Station station = stationMap.get(s.getStationId());
+            if (station == null) {
+                throw new ResourceNotFoundException("Station", s.getStationId());
+            }
+            RouteSegment routeSegment = createRouteSegment(s, route, station);
+            route.addSegments(routeSegment);
+        });
+
+        Route saved = routeRepository.save(route);
+
+        RouteResponse routeResponse = new RouteResponse();
+        routeResponse.setId(saved.getId());
+        routeResponse.setDayOfWeek(saved.getDayOfTheWeek());
+        routeResponse.setName(saved.getName());
+        saved.getSegments().forEach(s -> {
+            RouteSegmentResponse r = convertToRouteSegmentResponse(s);
+            routeResponse.addSegment(r);
+        });
+        routeResponse.setTrainId(saved.getTrain().getId());
+
     }
 
-    public List<RouteResponseDto> findRouteByStations(int departureStationId, int arrivalStationId) {
-        List<Route> routes = routeRepository.findRoutesBetweenStations(departureStationId, arrivalStationId);
+    private static @NonNull RouteSegment createRouteSegment(RouteSegmentDto s, Route route, Station station) {
+        RouteSegment routeSegment = new RouteSegment();
+        routeSegment.setArrivalTime(s.getArrivalTime());
+        routeSegment.setDepartureTime(s.getDepartureTime());
+        routeSegment.setDistanceKm(s.getDistanceKm());
+        routeSegment.setSequenceOrder(s.getSequenceOrder());
+        routeSegment.setRoute(route);
+        routeSegment.setBasePrice(s.getBasePrice());
+        routeSegment.setStation(station);
+        return routeSegment;
+    }
 
-        return routes.stream()
-                .map(route -> convertToResponseDto(route, departureStationId, arrivalStationId))
-                .filter(Objects::nonNull) // Відсікаємо біті дані, якщо сегменти не знайшлися
+    private static RouteSegmentResponse convertToRouteSegmentResponse(RouteSegment s) {
+
+        RouteSegmentResponse r = new RouteSegmentResponse();
+        r.setArrivalTime(s.getArrivalTime());
+        r.setBasePrice(s.getBasePrice());
+        r.setDepartureTime(s.getDepartureTime());
+        r.setDistanceKm(s.getDistanceKm());
+        r.setId(s.getId());
+        r.setRouteId(s.getRoute().getId());
+        r.setSequenceOrder(s.getSequenceOrder());
+        r.setStationId(s.getStation().getId());
+
+        return r;
+    }
+
+    @Transactional
+    public List<RouteResponse> getAllRoute() {
+        return routeRepository.findAll()
+                .stream()
+                .map(RouteService::getRouteResponse)
                 .toList();
     }
 
-    private RouteResponseDto convertToResponseDto(Route route, int depId, int arrId) {
-        // Знаходимо сегмент посадки користувача
-        RouteSegment depSegment = route.getSegments().stream()
-                .filter(s -> s.getStation().getId() == depId)
-                .findFirst()
-                .orElse(null);
-
-        // Знаходимо сегмент висадки користувача
-        RouteSegment arrSegment = route.getSegments().stream()
-                .filter(s -> s.getStation().getId() == arrId)
-                .findFirst()
-                .orElse(null);
-
-        if (depSegment == null || arrSegment == null) {
-            return null;
-        }
-
-        LocalTime depTime = depSegment.getDepartureTime() != null ? depSegment.getDepartureTime() : depSegment.getArrivalTime();
-        LocalTime arrTime = arrSegment.getArrivalTime() != null ? arrSegment.getArrivalTime() : arrSegment.getDepartureTime();
-        String durationStr = calculateDuration(depTime, arrTime);
-        BigDecimal price = route.getSegments().stream()
-                .filter(routeSegment ->
-                        routeSegment.getSequenceOrder() >= depSegment.getSequenceOrder()
-                                && routeSegment.getSequenceOrder() < arrSegment.getSequenceOrder())
-                .map(RouteSegment::getBasePrice)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        return new RouteResponseDto(
-                route.getId(),
-                route.getName(),
-                depSegment.getStation().getName(),
-                depTime,
-                arrSegment.getStation().getName(),
-                arrTime,
-                durationStr,
-                "",
-                seatService.findAmountOfSeatsByTrainId(route.getTrain().getId()),
-                price,
-                route.getDayOfTheWeek()
-        );
+    private static @NonNull RouteResponse getRouteResponse(Route r) {
+        RouteResponse routeResponse = new RouteResponse();
+        routeResponse.setTrainId(r.getTrain().getId());
+        routeResponse.setName(r.getName());
+        routeResponse.setDayOfWeek(r.getDayOfTheWeek());
+        routeResponse.setSegments(r.getSegments()
+                .stream()
+                .map(RouteService::convertToRouteSegmentResponse)
+                .toList());
+        return routeResponse;
     }
 
-    private String calculateDuration(LocalTime start, LocalTime end) {
-        if (start == null || end == null) return "0 год 00 хв";
+    public RouteResponse getRouteById(Long id) {
+        return getRouteResponse(routeRepository.findById(id).orElseThrow(() ->
+                new ResourceNotFoundException("Route", id)));
 
-        Duration duration = Duration.between(start, end);
-        if (duration.isNegative()) {
-            // Якщо поїзд приїжджає на наступну добу
-            duration = duration.plusDays(1);
-        }
-
-        long hours = duration.toHours();
-        long minutes = duration.toMinutesPart();
-        return String.format("%d год %02d хв", hours, minutes);
-    }
-
-    public Train getTrainByRouteId(int routeId) {
-
-        return routeRepository.findById(routeId)
-                .orElseThrow(() -> new IllegalArgumentException("No such route"))
-                .getTrain();
     }
 }

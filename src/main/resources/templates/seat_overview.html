@@ -480,7 +480,7 @@
         <div class="summary-text empty" id="summary-text">
             Оберіть місця на схемі
         </div>
-        <button class="btn btn-book" id="btn-book" disabled>
+        <button class="btn btn-book" id="btn-book" onclick='/book-ticket' disabled>
             Забронювати
         </button>
     </div>
@@ -738,6 +738,10 @@
         return layoutContainer;
     }
 
+    function onBookClick() {
+        window.location.href = `/book-ticket`;
+    }
+
     async function renderCarriagesForClass(carClass) {
         const container = document.getElementById('carriages-render-area');
         container.innerHTML = '<div class="loading-state">Завантаження схеми вагонів...</div>';
@@ -801,9 +805,28 @@
         });
 
         document.getElementById('btn-book').addEventListener('click', () => {
+            // 1. Збираємо вибрані місця у масив об'єктів
+            // Формат: [{carriageNumber: "Вагон 1", seatNumber: 12}, ...]
             const ticketsData = Array.from(selectedSeats.values());
-            console.log('Дані для відправки на бекенд:', ticketsData);
-            alert('Бронювання успішне! Перенаправлення на сторінку оплати...');
+
+            // 2. Беремо routeId з поточного URL, щоб знати, на який рейс ці квитки
+            const urlParams = new URLSearchParams(window.location.search);
+            const routeId = urlParams.get('routeId');
+
+            // 3. Формуємо єдиний пакет даних для наступної сторінки
+            const orderPayload = {
+                routeId: routeId,
+                classType: currentClass,
+                seats: ticketsData
+            };
+
+            // 4. Зберігаємо дані в пам'ять браузера (форматуємо в JSON-рядок)
+            sessionStorage.setItem('selectedTickets', JSON.stringify(orderPayload));
+
+            console.log('Дані успішно збережено в сесію, переходимо...', orderPayload);
+
+            // 5. Робимо чистий перехід на твою сторінку купівлі
+            window.location.href = '/book-ticket';
         });
 
         // Запускаємо відмальовку активної вкладки та паралельно завантажуємо лічильники для всіх вкладок
