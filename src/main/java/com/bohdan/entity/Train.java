@@ -22,12 +22,16 @@ public class Train {
 
     @Column(name = "type")
     @Enumerated(value = EnumType.STRING)
-    private ComfortType type;
+    private ComfortType type = ComfortType.ECO;
 
     @OneToMany(mappedBy = "train", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Carriage> carriages = new ArrayList<>();
 
     @OneToMany(mappedBy = "train", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<Route> routes;
+    private List<Route> routes = new ArrayList<>();
+
+    public void addCarriage(Carriage carriage){
+        carriages.add(carriage);
+    }
 
 }

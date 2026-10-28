@@ -19,7 +19,7 @@ public class Seat {
 
     @Column(name = "seat_type")
     @Enumerated(value = EnumType.STRING)
-    private SeatType type;
+    private SeatType type = SeatType.REGULAR;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carriage_id", nullable = false)

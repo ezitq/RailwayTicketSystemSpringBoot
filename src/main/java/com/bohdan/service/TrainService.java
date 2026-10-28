@@ -21,7 +21,6 @@ public class TrainService {
     public List<TrainResponse> findAllTrains() {
 
         List<TrainResponse> trainResponses = new ArrayList<>();
-
         for (Train train : trainRepository.findAll()) {
             trainResponses.add(getTrainResponse(train));
         }
@@ -32,15 +31,44 @@ public class TrainService {
     public void createTrain(TrainRequest trainRequest){
         Train train = new Train();
         int amountOfSeats = trainRequest.getAmountOfSeats();
-        for(int i = 1; i <= trainRequest.getAmountOfCarriages(); i++){
-            Carriage carriage = new Carriage();
-            carriage.setType(null);
-            carriage.setSeats(new ArrayList<>());
-            carriage.setCarriageNumber(i);
+        int amountOfCarriages = trainRequest.getAmountOfCarriages();
 
+        int crNumber = 1;
+        for(int cr : fillCariages(amountOfSeats, amountOfCarriages)){
+
+            Carriage carriage = new Carriage();
+            List<Seat> seats = new ArrayList<>();
+
+            for (int i = 1; i <= cr; i++) {
+                Seat seat = new Seat();
+                seat.setSeatNumber(i);
+                seat.setCarriage(carriage);
+                seats.add(seat);
+
+            }
+
+            carriage.setSeats(seats);
+            carriage.setCarriageNumber(crNumber++);
             carriage.setTrain(train);
+            train.addCarriage(carriage);
         }
 
+        train.setAmountOfSeats(amountOfSeats);
+        trainRepository.save(train);
+
+    }
+
+    private int[] fillCariages(int amountOfSeats, int amountOfCarriages) {
+        int[] result = new int[amountOfCarriages];
+        int base = amountOfSeats / amountOfCarriages;
+        int reminder = amountOfSeats % amountOfCarriages;
+
+        for (int i = 0; i < amountOfCarriages; i++) {
+            result[i] = base + (i < reminder ? 1 : 0);
+
+        }
+
+        return result;
     }
 
     private static TrainResponse getTrainResponse(Train train) {
