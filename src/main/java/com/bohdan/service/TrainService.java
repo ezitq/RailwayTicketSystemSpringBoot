@@ -33,7 +33,6 @@ public class TrainService {
         Train train = new Train();
         int amountOfSeats = trainRequest.getAmountOfSeats();
         for(int i = 1; i <= trainRequest.getAmountOfCarriages(); i++){
-            amountOfSeats / t
             Carriage carriage = new Carriage();
             carriage.setType(null);
             carriage.setSeats(new ArrayList<>());

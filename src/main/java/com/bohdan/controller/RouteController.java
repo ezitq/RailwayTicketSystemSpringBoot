@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController()
 @RequestMapping("/api/routes")
-//"/api/routes/price/low/""
 @RequiredArgsConstructor
 public class RouteController {
 

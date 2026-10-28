@@ -22,7 +22,7 @@ public class Carriage {
 
     @Column(name = "type")
     @Enumerated(value = EnumType.STRING)
-    private ComfortType type;
+    private ComfortType type = ComfortType.ECO;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "train_id", nullable = false)
