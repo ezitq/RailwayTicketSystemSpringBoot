@@ -1,21 +1,27 @@
 package com.bohdan.service;
 
-import com.bohdan.entity.dto.request.TrainRequest;
+import ch.qos.logback.core.model.INamedModel;
 import com.bohdan.entity.*;
-import com.bohdan.entity.dto.*;
+import com.bohdan.entity.dto.TrainResponse;
+import com.bohdan.entity.dto.request.TrainRequest;
+import com.bohdan.repository.RouteRepository;
 import com.bohdan.repository.TrainRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class TrainService {
 
     private final TrainRepository trainRepository;
+    private final RouteRepository routeRepository;
 
-    public TrainService(TrainRepository trainRepository) {
+    public TrainService(TrainRepository trainRepository, RouteRepository routeRepository) {
         this.trainRepository = trainRepository;
+        this.routeRepository = routeRepository;
     }
 
     public List<TrainResponse> findAllTrains() {
@@ -28,33 +34,76 @@ public class TrainService {
         return trainResponses;
     }
 
-    public void createTrain(TrainRequest trainRequest){
+    public void createTrain(TrainRequest trainRequest) {
         Train train = new Train();
         int amountOfSeats = trainRequest.getAmountOfSeats();
         int amountOfCarriages = trainRequest.getAmountOfCarriages();
 
         int crNumber = 1;
-        for(int cr : fillCariages(amountOfSeats, amountOfCarriages)){
+        Map<ComfortType, Integer> comfortTypeIntegerMap = trainRequest.getCarriageCreationRequest().getComfortTypeIntegerMap();
 
-            Carriage carriage = new Carriage();
-            List<Seat> seats = new ArrayList<>();
+        if(canCarriageBeFilled(amountOfCarriages,comfortTypeIntegerMap)) {
+            for (Map.Entry<ComfortType, Integer> map : comfortTypeIntegerMap.entrySet()) {
+                int excCrNum = map.getValue();
+                for (int cr : fillCariages(amountOfSeats, amountOfCarriages)) {
 
-            for (int i = 1; i <= cr; i++) {
-                Seat seat = new Seat();
-                seat.setSeatNumber(i);
-                seat.setCarriage(carriage);
-                seats.add(seat);
+                    Carriage carriage = new Carriage();
+                    List<Seat> seats = new ArrayList<>();
 
+                    for (int i = 1; i <= cr; i++) {
+                        Seat seat = new Seat();
+                        seat.setSeatNumber(i);
+                        seat.setCarriage(carriage);
+                        seats.add(seat);
+
+                    }
+
+                    carriage.setSeats(seats);
+                    carriage.setCarriageNumber(crNumber++);
+                    carriage.setTrain(train);
+                    if (excCrNum > 0) {
+                        carriage.setType(map.getKey());
+                    }
+
+                    train.addCarriage(carriage);
+                }
             }
+        }else {
+            for (int cr : fillCariages(amountOfSeats, amountOfCarriages)) {
 
-            carriage.setSeats(seats);
-            carriage.setCarriageNumber(crNumber++);
-            carriage.setTrain(train);
-            train.addCarriage(carriage);
+                Carriage carriage = new Carriage();
+                List<Seat> seats = new ArrayList<>();
+
+                for (int i = 1; i <= cr; i++) {
+                    Seat seat = new Seat();
+                    seat.setSeatNumber(i);
+                    seat.setCarriage(carriage);
+                    seats.add(seat);
+
+                }
+
+                carriage.setSeats(seats);
+                carriage.setCarriageNumber(crNumber++);
+                carriage.setTrain(train);
+
+                train.addCarriage(carriage);
+            }
         }
+
 
         train.setAmountOfSeats(amountOfSeats);
         trainRepository.save(train);
+
+
+    }
+
+
+    private boolean canCarriageBeFilled(int amountOfCarriages, Map<ComfortType, Integer> map) {
+        int sum = 0;
+        for (Integer cr : map.values()) {
+            sum += cr;
+        }
+        return amountOfCarriages >= sum;
 
     }
 
@@ -75,18 +124,31 @@ public class TrainService {
         TrainResponse trainResponse = new TrainResponse();
         trainResponse.setAmountOfSeats(train.getAmountOfSeats());
         trainResponse.setId(train.getId());
-        trainResponse.setType(train.getType().toString());
-        List<Long> routeIds = new ArrayList<>();
-        for (Route route : train.getRoutes()) {
-            routeIds.add(route.getId());
-        }
-        trainResponse.setRoutesIds(routeIds);
-        List<Long> carriageIds = new ArrayList<>();
-        for (Carriage carriage : train.getCarriages()) {
-            carriageIds.add(carriage.getId());
-        }
-        trainResponse.setCarriagesIds(carriageIds);
+        trainResponse.setNumber(train.getNumber());
         return trainResponse;
     }
 
+    public boolean addRoute(Long trainId, Long routeId) {
+
+        Route route = routeRepository.findById(routeId).orElse(null);
+        if (route == null) return false;
+
+        Train train = trainRepository.findById(trainId).orElse(null);
+        if (train == null) return false;
+
+        train.setRoute(route);
+        return true;
+    }
+
+    public Optional<TrainResponse> getTrainById(Long id) {
+
+        Train train = trainRepository.findById(id).orElse(null);
+
+        if (train == null) {
+            return Optional.empty();
+        }
+
+        return Optional.of(getTrainResponse(train));
+
+    }
 }

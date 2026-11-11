@@ -8,7 +8,6 @@ import java.util.List;
 public class RouteDto {
 
     private String name;
-    private TrainDto train;
     private List<RouteSegmentDto> segments;
     private String dayOfTheWeek;
 }

@@ -119,4 +119,23 @@ public class RouteService {
                 new ResourceNotFoundException("Route", id)));
 
     }
+
+    public List<RouteResponse> findRouteByStationNames(String from, String to) {
+
+        Station stationFrom = stationRepository.searchStationByName(from).orElse(null);
+        Station stationTo = stationRepository.searchStationByName(to).orElse(null);
+
+        if(stationFrom == null){
+            return null;
+        }
+
+        if(stationTo == null){
+            return null;
+        }
+
+        return routeRepository.findRoutes(stationFrom.getId(), stationTo.getId())
+                .stream()
+                .map(RouteService::getRouteResponse)
+                .toList();
+    }
 }

@@ -7,7 +7,7 @@ import lombok.Data;
 public class TrainRequest {
 
     private Integer amountOfSeats;
-    private String type;
+    private CarriageCreationRequest carriageCreationRequest;
     private Integer amountOfCarriages;
 
 }

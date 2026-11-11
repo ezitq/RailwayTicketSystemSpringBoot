@@ -9,6 +9,5 @@ public class CarriageDto {
 
     private Integer carriageNumber;
     private String type;
-    private TrainDto train;
     private List<SeatDto> seats;
 }

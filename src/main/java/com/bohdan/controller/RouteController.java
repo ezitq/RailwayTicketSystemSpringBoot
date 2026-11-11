@@ -34,4 +34,9 @@ public class RouteController {
         return ResponseEntity.ok(routeService.getRouteById(id));
     }
 
+    @GetMapping("/search/from/{stationFrom}/to/{stationTo}")
+    public ResponseEntity<List<RouteResponse>> findRouteByStationName(@PathVariable String stationFrom, @PathVariable String stationTo) {
+        return ResponseEntity.ok(routeService.findRouteByStationNames(stationFrom, stationTo));
+    }
+
 }

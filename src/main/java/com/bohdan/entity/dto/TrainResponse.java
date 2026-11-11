@@ -9,7 +9,7 @@ public class TrainResponse {
 
     private Long id;
     private Integer amountOfSeats;
+    private Integer number;
     private String type;
-    private List<Long> carriagesIds;
-    private List<Long> routesIds;
+
 }

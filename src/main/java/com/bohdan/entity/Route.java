@@ -21,8 +21,7 @@ public class Route {
 
     private String name;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "train_id")
+    @OneToOne(mappedBy = "route")
     private Train train;
 
     @OneToMany(mappedBy = "route", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
