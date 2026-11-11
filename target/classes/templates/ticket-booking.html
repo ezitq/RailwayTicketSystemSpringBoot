@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Студентський квиток — Залізниця України</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #f0f7f2;
+      --text-dark: #1a3d2b;
+      --text-muted: #4a7c5f;
+      --border-color: #d4e8db;
+      --card-bg: #fff;
+      --seat-available: #e8f5ee;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 20px 100px;
+      gap: 20px;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .page-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.02em;
+    }
+
+    /* ── Card ── */
+    .card-wrapper {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      border: 1.5px solid var(--border-color);
+      padding: 32px 32px 28px;
+      width: 100%;
+      max-width: 400px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(26, 61, 43, 0.07);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--border-color);
+      border-radius: 20px 0 0 20px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+
+    /* ── Form ── */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-family: 'Inter', Arial, sans-serif;
+      font-weight: 500;
+      color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .form-input::placeholder {
+      color: rgba(74, 124, 95, 0.45);
+    }
+
+    .form-input:focus {
+      border-color: var(--text-muted);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(26, 61, 43, 0.07);
+    }
+
+    .form-input.error {
+      border-color: #c0392b;
+      background: #fff5f5;
+      box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.08);
+    }
+
+    .field-error {
+      display: none;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #c0392b;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    /* ── Button ── */
+    .btn-buy {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px;
+      background: var(--text-dark);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: 'Inter', Arial, sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, box-shadow 0.18s, transform 0.1s;
+    }
+
+    .btn-buy:hover {
+      background: #0f2419;
+      box-shadow: 0 4px 12px rgba(26, 61, 43, 0.2);
+    }
+
+    .btn-buy:active {
+      transform: scale(0.98);
+    }
+
+    /* ── Action bar ── */
+    .action-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      padding: 16px 20px;
+      box-shadow: 0 -4px 24px rgba(26, 61, 43, 0.06);
+      z-index: 100;
+    }
+
+    .action-bar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .btn-back {
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      font-family: 'Inter', Arial, sans-serif;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-dark);
+    }
+
+    .btn-back:hover {
+      border-color: var(--text-muted);
+      background: var(--seat-available);
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 24px 20px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <span class="page-eyebrow">Залізниця України</span>
+  <h1 class="page-title">Львів → Одеса</h1>
+</header>
+
+<div class="card-wrapper">
+  <div class="card">
+    <h2 class="card-title">Студентський квиток</h2>
+
+    <div class="form-group">
+      <label class="form-label" for="student-id">Студентський квиток</label>
+      <input class="form-input" id="student-id" type="text" placeholder="Наприклад: BK14235" maxlength="7" />
+      <span class="field-error" id="error-student-id"></span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="last-name">Прізвище</label>
+      <input class="form-input" id="last-name" type="text" placeholder="Введіть прізвище" />
+      <span class="field-error" id="error-last-name">Це поле обов'язкове</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="first-name">Ім'я</label>
+      <input class="form-input" id="first-name" type="text" placeholder="Введіть ім'я" />
+      <span class="field-error" id="error-first-name">Це поле обов'язкове</span>
+    </div>
+
+    <button class="btn-buy" type="button" onclick="handleBuy()">Придбати</button>
+  </div>
+</div>
+
+<div class="action-bar">
+  <div class="action-bar-inner">
+    <button class="btn-back" onclick="window.history.back()">← Повернутись</button>
+  </div>
+</div>
+
+<script>
+  const STUDENT_ID_REGEX = /^[A-Za-zА-ЯҐЄІЇа-яґєії]{2}\d{5}$/;
+  let orderData = null; // Тут будемо зберігати дані з попередньої сторінки
+
+  // ── 1. Ініціалізація сторінки (читаємо дані з сесії) ──
+  document.addEventListener('DOMContentLoaded', () => {
+    const rawData = sessionStorage.getItem('selectedTickets');
+
+    if (!rawData) {
+      alert('Ви не обрали жодного місця! Повертаємо на головну.');
+      window.location.href = '/'; // Редирект, якщо зайшли випадково
+      return;
+    }
+
+    orderData = JSON.parse(rawData);
+
+    // Додаємо інформаційний блок про квитки під заголовком
+    const cardTitle = document.querySelector('.card-title');
+    const summaryDiv = document.createElement('div');
+    summaryDiv.style.marginBottom = '20px';
+    summaryDiv.style.padding = '12px';
+    summaryDiv.style.background = 'var(--seat-available)';
+    summaryDiv.style.borderRadius = '10px';
+    summaryDiv.style.fontSize = '13px';
+    summaryDiv.style.color = 'var(--text-dark)';
+
+    const seatsText = orderData.seats.map(s => `${s.carriageNumber}, м.${s.seatNumber}`).join('; ');
+    summaryDiv.innerHTML = `
+      <strong style="display:block; margin-bottom:4px;">Ваше замовлення:</strong>
+      Клас: <span style="text-transform: capitalize;">${orderData.classType}</span><br>
+      Місця: ${seatsText}
+    `;
+
+    cardTitle.insertAdjacentElement('afterend', summaryDiv);
+  });
+
+  // ── 2. Логіка UI: Валідація полів ──
+  function setError(inputId, errorId, message) {
+    const input = document.getElementById(inputId);
+    const error = document.getElementById(errorId);
+    input.classList.add('error');
+    error.textContent = message;
+    error.classList.add('visible');
+  }
+
+  function clearError(inputId, errorId) {
+    const input = document.getElementById(inputId);
+    const error = document.getElementById(errorId);
+    input.classList.remove('error');
+    error.classList.remove('visible');
+  }
+
+  // Знімаємо помилку при введенні
+  document.getElementById('student-id').addEventListener('input', () => clearError('student-id', 'error-student-id'));
+  document.getElementById('last-name').addEventListener('input', () => clearError('last-name', 'error-last-name'));
+  document.getElementById('first-name').addEventListener('input', () => clearError('first-name', 'error-first-name'));
+
+  // ── 3. Логіка БЕКЕНДУ: Відправка даних ──
+  async function handleBuy() {
+    const studentId = document.getElementById('student-id').value.trim();
+    const lastName  = document.getElementById('last-name').value.trim();
+    const firstName = document.getElementById('first-name').value.trim();
+    let hasError = false;
+
+    // Перевірка
+    if (studentId && !STUDENT_ID_REGEX.test(studentId)) {
+      setError('student-id', 'error-student-id', 'Невірний формат. Приклад: BK14235');
+      hasError = true;
+    }
+    if (!lastName) { setError('last-name', 'error-last-name', 'Це поле обов\'язкове'); hasError = true; }
+    if (!firstName) { setError('first-name', 'error-first-name', 'Це поле обов\'язкове'); hasError = true; }
+
+    if (hasError) return;
+
+    // Формуємо фінальний об'єкт (Payload) для Spring Boot
+    const requestPayload = {
+      routeId: parseInt(orderData.routeId),
+      classType: orderData.classType,
+      firstName: firstName,
+      lastName: lastName,
+      studentId: studentId || null,
+      seats: orderData.seats
+    };
+
+    const btn = document.querySelector('.btn-buy');
+
+    try {
+      btn.textContent = 'Обробка запиту...';
+      btn.disabled = true;
+
+      // Відправляємо дані на твій Spring Boot контролер! (Назву URL зміни на свій)
+      const response = await fetch('/api/tickets/book', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestPayload)
+      });
+
+      if (!response.ok) {
+        // Якщо бекенд повернув помилку (наприклад, місце вже зайнято)
+        const errorText = await response.text();
+        throw new Error(errorText || 'Сталася помилка на сервері.');
+      }
+
+      // Якщо успішно
+      sessionStorage.removeItem('selectedTickets'); // Чистимо кошик
+      alert(`Квитки успішно придбано!\nЧекаємо вас на рейсі.`);
+      window.location.href = '/'; // Повертаємо на головну
+
+    } catch (error) {
+      alert(`Помилка: ${error.message}`);
+    } finally {
+      btn.textContent = 'Придбати';
+      btn.disabled = false;
+    }
+  }
+</script>
+
+</body>
+</html>
