@@ -17,10 +17,6 @@ public class Seat {
     @Column(name = "seat_number", nullable = false)
     private Integer seatNumber;
 
-    @Column(name = "seat_type")
-    @Enumerated(value = EnumType.STRING)
-    private SeatType type = SeatType.REGULAR;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "carriage_id", nullable = false)
     private Carriage carriage;

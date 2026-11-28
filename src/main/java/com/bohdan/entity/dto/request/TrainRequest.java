@@ -6,8 +6,8 @@ import lombok.Data;
 @Data
 public class TrainRequest {
 
-    private Integer amountOfSeats;
-    private CarriageCreationRequest carriageCreationRequest;
-    private Integer amountOfCarriages;
+    private final Integer amountOfSeats;
+    private final CarriageCreationRequest carriageCreationRequest;
+    private final Integer amountOfCarriages;
 
 }

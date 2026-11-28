@@ -9,5 +9,5 @@ import java.util.Map;
 @Data
 public class CarriageCreationRequest {
 
-    Map<ComfortType, Integer> comfortTypeIntegerMap = new HashMap<>();
+    private final Map<ComfortType, Integer> comfortTypeIntegerMap;
 }

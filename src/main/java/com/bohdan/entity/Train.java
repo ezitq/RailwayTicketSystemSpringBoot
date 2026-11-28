@@ -12,7 +12,6 @@ import java.util.List;
 @Data
 public class Train {
 
-    private static Integer nextNumber = 1;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -28,11 +27,6 @@ public class Train {
     @OneToOne(fetch = FetchType.LAZY,cascade = CascadeType.ALL)
     @JoinColumn(name = "route_id", referencedColumnName = "id", unique = true)
     private Route route;
-
-    public Train(){
-        number = nextNumber;
-        nextNumber++;
-    }
 
     public void addCarriage(Carriage carriage) {
         carriages.add(carriage);
